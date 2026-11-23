@@ -14,6 +14,7 @@ import { Button } from '~/components/ui/button';
 import { scopeSummary } from './agent-settings';
 import { ScopeChips } from './scope-chips';
 import { JobSearchReads } from './job-search-reads';
+import { OrgSearchReads } from './org-search-reads';
 
 const depthLabel = { quick: 'Quick', standard: 'Standard', deep: 'Deep' };
 
@@ -76,7 +77,11 @@ export function AgentOverview({
         />
       </div>
 
-      {candidate && <JobSearchReads agent={agent} />}
+      {candidate ? (
+        <JobSearchReads agent={agent} />
+      ) : (
+        <OrgSearchReads agent={agent} />
+      )}
 
       {scope && (
         <AppCard

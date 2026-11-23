@@ -52,6 +52,42 @@ export const dossierContentSchema = z
   }));
 export type DossierContent = z.infer<typeof dossierContentSchema>;
 
+/** What Leadline read from the organization's own website (the text stays with the AI). */
+export const websiteReadSchema = z
+  .object({
+    url: text,
+    read_at: z.string().nullable().catch(null),
+    pages: z
+      .array(
+        z.object({
+          url: z.string(),
+          title: text,
+          kind: z.enum(['home', 'page', 'llms']).catch('page'),
+          read_by: text,
+          chars: z.number().catch(0),
+        })
+      )
+      .catch([]),
+    facts: z.boolean().catch(false),
+    skipped: z.number().catch(0),
+    error: text,
+  })
+  .transform((dto) => ({
+    url: dto.url,
+    readAt: dto.read_at,
+    pages: dto.pages.map((page) => ({
+      url: page.url,
+      title: page.title,
+      kind: page.kind,
+      readBy: page.read_by,
+      chars: page.chars,
+    })),
+    facts: dto.facts,
+    skipped: dto.skipped,
+    error: dto.error,
+  }));
+export type WebsiteRead = z.infer<typeof websiteReadSchema>;
+
 export const dossierDtoSchema = z
   .object({
     status: z.enum(dossierStatuses).catch('pending'),
@@ -61,6 +97,7 @@ export const dossierDtoSchema = z
     error: text,
     prompt_id: text,
     model: text,
+    website: websiteReadSchema.nullish().catch(null),
   })
   .transform((dto) => ({
     status: dto.status,
@@ -70,5 +107,6 @@ export const dossierDtoSchema = z
     error: dto.error,
     promptId: dto.prompt_id,
     model: dto.model,
+    website: dto.website ?? null,
   }));
 export type Dossier = z.infer<typeof dossierDtoSchema>;

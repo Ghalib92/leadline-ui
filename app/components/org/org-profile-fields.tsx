@@ -136,6 +136,7 @@ const fieldRenderers: Record<string, Render> = {
       label="Website"
       type="url"
       placeholder="https://example.org"
+      description="Leadline reads your website so every search knows what you sell. It's read again every week."
     />
   ),
   contactEmail: (c) => (

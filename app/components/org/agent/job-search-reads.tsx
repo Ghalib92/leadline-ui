@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Check, CircleAlert } from 'lucide-react';
 import type { Agent } from '~/lib/schema';
@@ -25,7 +26,7 @@ export function JobSearchReads({ agent }: Readonly<{ agent: Agent }>) {
         .join(', ')
     : '';
 
-  const rows = [
+  const rows: ReadsRow[] = [
     {
       label: 'Your CV',
       ok: !!cv,
@@ -60,10 +61,34 @@ export function JobSearchReads({ agent }: Readonly<{ agent: Agent }>) {
   ];
 
   return (
-    <AppCard
-      title="What every run reads"
+    <ReadsCard
+      rows={rows}
       description="Leadline plans its searches and scores each job from all of these. The more context, the better the jobs."
-    >
+      footer={
+        agent.isDefault &&
+        'This is your default search: Leadline wrote it from your CV, and Run a search on Home runs it. Edit anything in Settings. When your CV is read again, or your job preferences change, the parts you haven’t edited are rewritten to match.'
+      }
+    />
+  );
+}
+
+export interface ReadsRow {
+  label: string;
+  ok: boolean;
+  detail: ReactNode;
+  to?: string;
+  /** Where the words came from ("from your CV", "your words"). */
+  source?: string;
+}
+
+/** "What every run reads": each input with whether it's there, and a link to it. */
+export function ReadsCard({
+  rows,
+  description,
+  footer,
+}: Readonly<{ rows: ReadsRow[]; description: string; footer?: ReactNode }>) {
+  return (
+    <AppCard title="What every run reads" description={description}>
       <ul className="space-y-2.5 text-sm">
         {rows.map((row) => (
           <li key={row.label} className="flex gap-2.5">
@@ -81,7 +106,7 @@ export function JobSearchReads({ agent }: Readonly<{ agent: Agent }>) {
                 ) : (
                   row.label
                 )}
-                {'source' in row && row.source && (
+                {row.source && (
                   <span className="font-normal text-muted-foreground">
                     {' '}
                     · {row.source}
@@ -95,12 +120,9 @@ export function JobSearchReads({ agent }: Readonly<{ agent: Agent }>) {
           </li>
         ))}
       </ul>
-      {agent.isDefault && (
+      {footer && (
         <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-          This is your default search: Leadline wrote it from your CV, and Run a
-          search on Home runs it. Edit anything in Settings. When your CV is
-          read again, or your job preferences change, the parts you haven’t
-          edited are rewritten to match.
+          {footer}
         </p>
       )}
     </AppCard>

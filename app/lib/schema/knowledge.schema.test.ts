@@ -63,6 +63,60 @@ describe('dossier', () => {
     });
   });
 
+  it('reads what was read from the website, page by page', () => {
+    const parsed = dossierDtoSchema.parse({
+      status: 'ready',
+      content: { summary: 'A software company.' },
+      version: 1,
+      generated_at: '2026-11-23T08:00:00Z',
+      error: '',
+      prompt_id: 'dossier/v2',
+      model: 'openai/gpt-oss-120b',
+      website: {
+        url: 'https://digitalappex.co.ke/',
+        read_at: '2026-11-23T07:59:00Z',
+        pages: [
+          {
+            url: 'https://digitalappex.co.ke/llms-full.txt',
+            title: 'Full site summary',
+            kind: 'llms',
+            read_by: '',
+            chars: 7197,
+          },
+          {
+            url: 'https://digitalappex.co.ke/',
+            title: 'Digital Appex',
+            kind: 'home',
+            read_by: 'Jina Reader',
+            chars: 4000,
+          },
+        ],
+        facts: true,
+        skipped: 0,
+        error: '',
+      },
+    });
+    expect(parsed.website?.pages.map((p) => [p.kind, p.readBy])).toEqual([
+      ['llms', ''],
+      ['home', 'Jina Reader'],
+    ]);
+    expect(parsed.website?.readAt).toBe('2026-11-23T07:59:00Z');
+  });
+
+  it('has no website read when the backend sends none (older payloads)', () => {
+    expect(
+      dossierDtoSchema.parse({
+        status: 'pending',
+        content: null,
+        version: 0,
+        generated_at: null,
+        error: '',
+        prompt_id: '',
+        model: '',
+      }).website
+    ).toBeNull();
+  });
+
   it('has no content before the first generation', () => {
     expect(
       dossierDtoSchema.parse({

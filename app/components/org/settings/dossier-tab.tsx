@@ -1,9 +1,16 @@
 import type { ReactNode } from 'react';
-import { AlertCircle, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import {
+  AlertCircle,
+  ExternalLink,
+  Globe,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react';
 import { useDossier, useRegenerateDossier } from '~/features/orgs';
-import type { DossierContent } from '~/lib/schema';
+import type { DossierContent, WebsiteRead } from '~/lib/schema';
 import { useOrg } from '~/lib/org/org-context';
-import { formatDate } from '~/lib/utils/format';
+import { formatDate, timeAgo } from '~/lib/utils/format';
 import { toastUtils } from '~/lib/utils/toast';
 import { extractError } from '~/lib/utils/extract-error';
 import { Button } from '~/components/ui/button';
@@ -51,7 +58,7 @@ export function DossierTab({ goToTab }: Readonly<DossierTabProps>) {
     <div className="space-y-4">
       <AppCard
         title="What the AI knows about you"
-        description="A summary the AI wrote from your profile, preferences and documents. Leadline works from it, and it updates when they change."
+        description="A summary the AI wrote from your profile, what you're looking for, your website and your documents. Every search works from it, and it updates when they change."
         actions={actions}
       >
         {isPending ? null : isError || !dossier ? (
@@ -110,6 +117,16 @@ export function DossierTab({ goToTab }: Readonly<DossierTabProps>) {
         )}
       </AppCard>
 
+      {dossier && !isPending && (
+        <WebsiteCard
+          website={dossier.website}
+          canEdit={canEdit}
+          busy={generating || regenerate.isPending}
+          onReadAgain={onRegenerate}
+          goToProfile={() => goToTab('profile')}
+        />
+      )}
+
       {dossier?.content && dossier.content.gaps.length > 0 && (
         <AppCard
           title="Help the AI know you better"
@@ -145,6 +162,122 @@ export function DossierTab({ goToTab }: Readonly<DossierTabProps>) {
   );
 }
 
+const pageLabel = (page: WebsiteRead['pages'][number]) => {
+  if (page.kind === 'llms') return 'Summary your site wrote for AI';
+  if (page.kind === 'home') return 'Home page';
+  if (page.title) return page.title;
+  try {
+    return new URL(page.url).pathname;
+  } catch {
+    return page.url;
+  }
+};
+
+/** What Leadline read from the organization's own website, page by page. */
+function WebsiteCard({
+  website,
+  canEdit,
+  busy,
+  onReadAgain,
+  goToProfile,
+}: Readonly<{
+  website: WebsiteRead | null;
+  canEdit: boolean;
+  busy: boolean;
+  onReadAgain: () => void;
+  goToProfile: () => void;
+}>) {
+  const readAgain = canEdit && website && (
+    <Button size="sm" variant="outline" onClick={onReadAgain} disabled={busy}>
+      <RefreshCw className="h-3.5 w-3.5" /> Read it again
+    </Button>
+  );
+  return (
+    <AppCard
+      title="From your website"
+      description="Leadline reads your own website, so it knows what you sell today. It's read again every week, and when the address changes."
+      actions={readAgain}
+    >
+      {!website ? (
+        <div className="flex flex-col items-start gap-2 text-sm">
+          <p className="text-muted-foreground">
+            No website yet. Add your website to your profile and Leadline reads
+            it: your services, who you serve and where.
+          </p>
+          {canEdit && (
+            <Button size="sm" variant="outline" onClick={goToProfile}>
+              <Globe className="h-3.5 w-3.5" /> Add your website
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3 text-sm">
+          {website.error && website.pages.length === 0 ? (
+            <Alert variant="destructive">
+              <AlertCircle />
+              <AlertTitle>Your website couldn’t be read</AlertTitle>
+              <AlertDescription>
+                {website.error} Searches still use your profile and documents.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <p>
+              Read {website.pages.length} page
+              {website.pages.length === 1 ? '' : 's'} of{' '}
+              <a
+                href={website.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary hover:underline"
+              >
+                {website.url
+                  .replace(/^https?:\/\/(www\.)?/, '')
+                  .replace(/\/$/, '')}
+              </a>
+              {website.readAt && (
+                <span className="text-muted-foreground">
+                  {' '}
+                  · {timeAgo(website.readAt)}
+                </span>
+              )}
+            </p>
+          )}
+          {website.pages.length > 0 && (
+            <ul className="divide-y divide-border rounded-lg border border-border">
+              {website.pages.map((page) => (
+                <li
+                  key={page.url}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2"
+                >
+                  <a
+                    href={page.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 flex-1 truncate hover:underline"
+                  >
+                    {pageLabel(page)}{' '}
+                    <ExternalLink className="inline h-3 w-3 text-muted-foreground" />
+                  </a>
+                  <span className="text-xs text-muted-foreground">
+                    {page.chars.toLocaleString()} characters
+                    {page.readBy && ` · opened with ${page.readBy}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {website.facts && (
+            <p className="text-xs text-muted-foreground">
+              Also read: the facts your site gives search engines (name,
+              description, services).
+            </p>
+          )}
+        </div>
+      )}
+    </AppCard>
+  );
+}
+
 function EmptyState({
   canEdit,
   onGenerate,
@@ -162,8 +295,8 @@ function EmptyState({
         <Sparkles className="h-4 w-4" />
       </span>
       <p className="text-sm text-muted-foreground">
-        Nothing yet. Describe what you do in your profile or upload a document,
-        and the AI writes its summary automatically.
+        Nothing yet. Describe what you do in your profile, add your website or
+        upload a document, and the AI writes its summary automatically.
       </p>
       {canEdit && (
         <div className="flex flex-wrap gap-2">
