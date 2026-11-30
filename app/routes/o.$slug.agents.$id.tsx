@@ -131,8 +131,8 @@ export default function AgentPage() {
         meta={
           <>
             {agent.isDefault ? (
-              // The default search stays on; Home's "Run a search" runs it.
-              <DefaultSearchBadge />
+              // A default search stays on (a job seeker's is what Home's "Run a search" runs).
+              <DefaultSearchBadge goal={agent.goal} />
             ) : (
               <span className="inline-flex items-center gap-2">
                 <Switch

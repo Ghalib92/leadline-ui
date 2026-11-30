@@ -24,15 +24,25 @@ interface AgentTileProps {
   runBlocked?: string | null;
 }
 
-/** A job seeker's search written from their CV, which Home's "Run a search" runs. */
-export function DefaultSearchBadge() {
+/**
+ * A default search: a job seeker's, written from their CV (Home's "Run a search"
+ * runs it), or an organization's, written from its profile and the goal's brief.
+ */
+export function DefaultSearchBadge({
+  goal,
+}: Readonly<{ goal: Agent['goal'] }>) {
+  const fromCv = goal === 'jobs';
   return (
     <Badge
       variant="secondary"
       className="shrink-0 text-xs font-normal"
-      title="Written from your CV. Run a search on Home runs it."
+      title={
+        fromCv
+          ? 'Written from your CV. Run a search on Home runs it.'
+          : 'Written from your profile and what you want. Edits you make are kept.'
+      }
     >
-      Default · from your CV
+      {fromCv ? 'Default · from your CV' : 'Default · from your profile'}
     </Badge>
   );
 }
@@ -55,7 +65,7 @@ export function AgentTile({
         <p className="flex items-center gap-1 font-medium group-hover:underline">
           <span className="truncate">{agent.name}</span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          {agent.isDefault && <DefaultSearchBadge />}
+          {agent.isDefault && <DefaultSearchBadge goal={agent.goal} />}
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span>{scheduleLabel[agent.schedule]}</span>

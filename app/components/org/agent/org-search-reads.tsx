@@ -5,10 +5,20 @@ import { useOrgPath } from '~/lib/org/use-org-path';
 import { timeAgo } from '~/lib/utils/format';
 import { ReadsCard, type ReadsRow } from './job-search-reads';
 
-const BRIEFS: Partial<Record<Agent['goal'], { label: string; tab: string }>> = {
-  clients: { label: 'What you sell', tab: 'clients' },
-  tenders: { label: 'Tenders you want', tab: 'tenders' },
-  grants: { label: 'Grant preferences', tab: 'preferences' },
+const BRIEFS: Partial<
+  Record<Agent['goal'], { label: string; tab: string; words: string }>
+> = {
+  clients: { label: 'What you sell', tab: 'clients', words: 'what you sell' },
+  tenders: {
+    label: 'Tenders you want',
+    tab: 'tenders',
+    words: 'the tenders you want',
+  },
+  grants: {
+    label: 'Grant preferences',
+    tab: 'preferences',
+    words: 'your grant preferences',
+  },
 };
 
 const host = (url: string) =>
@@ -75,11 +85,13 @@ export function OrgSearchReads({ agent }: Readonly<{ agent: Agent }>) {
       : []),
     {
       label: "This search's description",
+      source: sourceOf(agent, 'description'),
       ok: !!agent.description?.trim(),
       detail: agent.description?.trim() || 'None. Say what this search is for.',
     },
     {
       label: "This search's instructions",
+      source: sourceOf(agent, 'instructions'),
       ok: !!agent.instructions?.trim(),
       detail:
         agent.instructions?.trim() ||
@@ -91,6 +103,18 @@ export function OrgSearchReads({ agent }: Readonly<{ agent: Agent }>) {
     <ReadsCard
       rows={rows}
       description="Leadline plans each run and scores what it finds from all of these. The more it knows, the better the matches."
+      footer={
+        agent.isDefault &&
+        `This is a default search: Leadline wrote it from your profile and ${brief?.words ?? 'preferences'}. Edit anything in Settings. When those change, the parts you haven’t edited are rewritten to match.`
+      }
     />
   );
+}
+
+/** A default search's field: still as Leadline wrote it, or the person's own. */
+function sourceOf(agent: Agent, field: 'description' | 'instructions') {
+  if (!agent.isDefault) return '';
+  return agent.followsSource?.includes(field)
+    ? 'from your profile'
+    : 'your words';
 }

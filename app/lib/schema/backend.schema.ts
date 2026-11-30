@@ -353,7 +353,7 @@ export const agentDtoSchema = z
     effective: agentScopeDtoSchema.nullish(),
     can_manage: z.boolean(),
     is_default: z.boolean().catch(false).default(false),
-    follows_cv: z
+    follows_source: z
       .array(z.enum(['description', 'instructions']))
       .catch([])
       .default([]),
@@ -387,7 +387,7 @@ export const agentDtoSchema = z
       createdAt: dto.created_at,
       canManage: dto.can_manage,
       isDefault: dto.is_default,
-      followsCv: dto.follows_cv,
+      followsSource: dto.follows_source,
     })
   );
 

@@ -93,7 +93,7 @@ export function RunAutomationDialog({
                   {agent.name}
                 </Link>
                 <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  {agent.isDefault && <DefaultSearchBadge />}
+                  {agent.isDefault && <DefaultSearchBadge goal={agent.goal} />}
                   {agent.lastRunAt
                     ? `Last run ${timeAgo(agent.lastRunAt)}`
                     : 'Never run'}

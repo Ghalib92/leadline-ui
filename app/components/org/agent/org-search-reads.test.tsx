@@ -43,7 +43,7 @@ const dossier = (website: object | null) => ({
   website,
 });
 
-function renderReads(website: object | null) {
+function renderReads(website: object | null, agent = search) {
   server.use(
     http.get(`*/api/organizations/${ORG}/dossier`, () =>
       HttpResponse.json(dossier(website))
@@ -52,7 +52,7 @@ function renderReads(website: object | null) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
-        <OrgSearchReads agent={search} />
+        <OrgSearchReads agent={agent} />
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -109,5 +109,20 @@ describe('OrgSearchReads', () => {
     expect(
       await screen.findByText(/robots\.txt doesn't allow automated reading/)
     ).toBeInTheDocument();
+  });
+
+  it('says which words of a default search are its own', async () => {
+    renderReads(null, {
+      ...search,
+      name: 'Default clients search',
+      instructions: 'Find businesses that could buy what Digital Appex sells.',
+      isDefault: true,
+      followsSource: ['instructions'],
+    });
+    expect(
+      await screen.findByText(/This is a default search: Leadline wrote it/)
+    ).toHaveTextContent('from your profile and what you sell');
+    expect(screen.getByText(/· your words/)).toBeInTheDocument();
+    expect(screen.getByText(/· from your profile/)).toBeInTheDocument();
   });
 });

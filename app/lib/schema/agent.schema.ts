@@ -78,12 +78,17 @@ export const agentSchema = z.object({
   /** Backend: whether I may edit, delete or run it (admins and the owner). */
   canManage: z.boolean().optional(),
   /**
-   * A job seeker's "Default search", written from their CV: Home's "Run a
-   * search" runs it. It keeps its name, stays on and can't be deleted.
+   * A default search: a job seeker's, written from their CV (Home's "Run a
+   * search" runs it), or an organization's, one per goal, written from its
+   * profile and that goal's brief. It keeps its name, stays on and can't be
+   * deleted.
    */
   isDefault: z.boolean().optional(),
-  /** Its fields still as the CV wrote them; the next CV read updates these. */
-  followsCv: z.array(z.enum(['description', 'instructions'])).optional(),
+  /**
+   * Its fields still as Leadline wrote them (from the CV, or the profile and
+   * brief); the next change there updates these.
+   */
+  followsSource: z.array(z.enum(['description', 'instructions'])).optional(),
 });
 
 export const agentInputSchema = z.object({

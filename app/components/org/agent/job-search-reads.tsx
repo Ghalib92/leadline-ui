@@ -132,5 +132,5 @@ export function ReadsCard({
 /** A default search's field: still as the CV wrote it, or the person's own. */
 function sourceOf(agent: Agent, field: 'description' | 'instructions') {
   if (!agent.isDefault) return '';
-  return agent.followsCv?.includes(field) ? 'from your CV' : 'your words';
+  return agent.followsSource?.includes(field) ? 'from your CV' : 'your words';
 }

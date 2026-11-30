@@ -104,6 +104,17 @@ describe('AgentTile', () => {
     expect(screen.getByRole('button', { name: /run now/i })).toBeEnabled();
   });
 
+  it("marks an organization's default search as written from its profile", () => {
+    renderTile({
+      ...sampleAgent,
+      name: 'Default tenders search',
+      goal: 'tenders',
+      isDefault: true,
+    });
+    expect(screen.getByText('Default · from your profile')).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
   it('lets other searches be switched off', () => {
     renderTile();
     expect(screen.queryByText(/Default/)).not.toBeInTheDocument();
